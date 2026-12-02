@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot by Lightshot</title>
+    <link rel="icon" href="https://prnt.sc" type="image/x-icon">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #2b2b2b;
+            font-family: Arial, sans-serif;
+            color: #ccc;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+        .header {
+            background-color: #1f1f1f;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #111;
+            justify-content: space-between;
+        }
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo span {
+            background: #8e44ad;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .fake-box {
+            width: 520px;
+            max-width: 90%;
+            height: 310px;
+            background-color: #1e1e1e;
+            border: 1px dashed #555;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        /* Thanh tải giả 99% */
+        .progress-container {
+            width: 80%;
+            height: 8px;
+            background-color: #333;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #8e44ad;
+            animation: fakeLoad 2.5s forwards ease-out;
+        }
+        @keyframes fakeLoad {
+            0% { width: 0%; }
+            70% { width: 85%; }
+            100% { width: 99%; }
+        }
+        .retry-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background-color: #8e44ad;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        /* Màn hình Jumpscare siêu gắt */
+        #scare-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: black;
+            z-index: 99999;
+            cursor: none;
+        }
+        #scare-screen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: chaos 0.06s infinite;
+        }
+        /* Vừa chớp trắng đen vừa rung lắc mạnh */
+        @keyframes chaos {
+            0% { filter: invert(0%) contrast(150%); transform: translate(0, 0) scale(1.05); }
+            25% { filter: invert(100%) contrast(200%); transform: translate(-15px, 10px) scale(1.12); }
+            50% { filter: invert(0%) contrast(180%); transform: translate(15px, -10px) scale(1.08); }
+            75% { filter: invert(100%) contrast(200%); transform: translate(-10px, -15px) scale(1.15); }
+            100% { filter: invert(0%) contrast(150%); transform: translate(10px, 15px) scale(1.05); }
+        }
+    </style>
+</head>
+<body onclick="triggerScare()" ontouchstart="triggerScare()">
+
+    <div class="header">
+        <div class="logo"><span>prnt.sc</span> Lightshot</div>
+        <div style="font-size: 13px; color: #888;">Captured with Lightshot</div>
+    </div>
+
+    <div class="content">
+        <div class="fake-box">
+            <div style="font-size: 15px; color: #eee;">Đang giải mã hình ảnh (99%)...</div>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+            <div style="font-size: 12px; color: #888;">Kết nối máy chủ chậm. Nhấn nút bên dưới để mở ảnh ngay.</div>
+            <button class="retry-btn">Hiển thị ảnh gốc</button>
+        </div>
+    </div>
+
+    <!-- Ảnh Jeff the Killer -->
+    <div id="scare-screen">
+        <img src="https://wikimedia.org" alt="Jeff">
+    </div>
+
+    <!-- File âm thanh tiếng hét của bạn -->
+    <audio id="scream-sound" src="het.mp3" loop preload="auto"></audio>
+
+    <script>
+        let triggered = false;
+
+        function goFullscreen() {
+            let elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            }
+        }
+
+        function triggerScare() {
+            goFullscreen();
+
+            if (triggered) return;
+            triggered = true;
+
+            // Hiện mặt Jeff + rung lắc
+            document.getElementById('scare-screen').style.display = 'block';
+
+            // Phát tiếng hét max âm lượng lặp vô tận
+            let audio = document.getElementById('scream-sound');
+            audio.volume = 1.0;
+            audio.play().catch(() => {});
+
+            // Rung điện thoại liên tục (hỗ trợ Android)
+            if (navigator.vibrate) {
+                setInterval(() => {
+                    navigator.vibrate([500, 100, 500, 100]);
+                }, 1200);
+            }
+
+            // Chặn đóng tab nhanh
+            window.onbeforeunload = function() {
+                return "Bạn có chắc chắn muốn rời khỏi trang này?";
+            };
+        }
+
+        // Ép toàn màn hình lại nếu nạn nhân bấm ESC rồi click chuột
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && triggered) {
+                document.body.addEventListener('click', goFullscreen);
+            }
+        });
+    </script>
+</body>
+</html>
