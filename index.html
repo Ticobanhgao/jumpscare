@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Screenshot by Lightshot</title>
-    <link rel="icon" href="https://prnt.sc" type="image/x-icon">
     <style>
         body {
             margin: 0;
@@ -64,7 +63,6 @@
             box-sizing: border-box;
             text-align: center;
         }
-        /* Thanh tải giả 99% */
         .progress-container {
             width: 80%;
             height: 8px;
@@ -77,25 +75,23 @@
             width: 0%;
             height: 100%;
             background-color: #8e44ad;
-            animation: fakeLoad 2.5s forwards ease-out;
+            animation: fakeLoad 2s forwards ease-out;
         }
         @keyframes fakeLoad {
             0% { width: 0%; }
-            70% { width: 85%; }
             100% { width: 99%; }
         }
         .retry-btn {
             margin-top: 15px;
-            padding: 8px 16px;
+            padding: 10px 20px;
             background-color: #8e44ad;
             color: white;
             border: none;
             border-radius: 4px;
             font-weight: bold;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 14px;
         }
-        /* Màn hình Jumpscare siêu gắt */
         #scare-screen {
             display: none;
             position: fixed;
@@ -113,7 +109,6 @@
             object-fit: cover;
             animation: chaos 0.06s infinite;
         }
-        /* Vừa chớp trắng đen vừa rung lắc mạnh */
         @keyframes chaos {
             0% { filter: invert(0%) contrast(150%); transform: translate(0, 0) scale(1.05); }
             25% { filter: invert(100%) contrast(200%); transform: translate(-15px, 10px) scale(1.12); }
@@ -123,14 +118,14 @@
         }
     </style>
 </head>
-<body onclick="triggerScare()" ontouchstart="triggerScare()">
+<body>
 
     <div class="header">
         <div class="logo"><span>prnt.sc</span> Lightshot</div>
         <div style="font-size: 13px; color: #888;">Captured with Lightshot</div>
     </div>
 
-    <div class="content">
+    <div class="content" id="click-zone">
         <div class="fake-box">
             <div style="font-size: 15px; color: #eee;">Đang giải mã hình ảnh (99%)...</div>
             <div class="progress-container">
@@ -141,59 +136,42 @@
         </div>
     </div>
 
-    <!-- Ảnh Jeff the Killer -->
+    <!-- Lấy trực tiếp file jeff.jpg trong kho GitHub -->
     <div id="scare-screen">
-        <img src="https://wikimedia.org" alt="Jeff">
+        <img src="./jeff.jpg" alt="Jeff">
     </div>
 
-    <!-- File âm thanh tiếng hét của bạn -->
-    <audio id="scream-sound" src="het.mp3" loop preload="auto"></audio>
+    <!-- Lấy trực tiếp file het.mp3 trong kho GitHub -->
+    <audio id="scream-sound" src="./het.mp3" loop preload="auto"></audio>
 
     <script>
         let triggered = false;
+        const audio = document.getElementById('scream-sound');
 
-        function goFullscreen() {
+        function triggerScare() {
+            // Ép phát âm thanh ngay lập tức trong sự kiện click
+            audio.volume = 1.0;
+            audio.play().catch(e => console.log(e));
+
+            if (triggered) return;
+            triggered = true;
+
             let elem = document.documentElement;
             if (elem.requestFullscreen) {
                 elem.requestFullscreen().catch(() => {});
             } else if (elem.webkitRequestFullscreen) {
                 elem.webkitRequestFullscreen();
             }
-        }
 
-        function triggerScare() {
-            goFullscreen();
-
-            if (triggered) return;
-            triggered = true;
-
-            // Hiện mặt Jeff + rung lắc
             document.getElementById('scare-screen').style.display = 'block';
 
-            // Phát tiếng hét max âm lượng lặp vô tận
-            let audio = document.getElementById('scream-sound');
-            audio.volume = 1.0;
-            audio.play().catch(() => {});
-
-            // Rung điện thoại liên tục (hỗ trợ Android)
             if (navigator.vibrate) {
-                setInterval(() => {
-                    navigator.vibrate([500, 100, 500, 100]);
-                }, 1200);
+                setInterval(() => navigator.vibrate([500, 100, 500, 100]), 1200);
             }
-
-            // Chặn đóng tab nhanh
-            window.onbeforeunload = function() {
-                return "Bạn có chắc chắn muốn rời khỏi trang này?";
-            };
         }
 
-        // Ép toàn màn hình lại nếu nạn nhân bấm ESC rồi click chuột
-        document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement && triggered) {
-                document.body.addEventListener('click', goFullscreen);
-            }
-        });
+        document.getElementById('click-zone').addEventListener('click', triggerScare);
+        document.getElementById('click-zone').addEventListener('touchstart', triggerScare);
     </script>
 </body>
 </html>
